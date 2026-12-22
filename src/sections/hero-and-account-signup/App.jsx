@@ -84,7 +84,7 @@ export default function HeroAndAccountSignup() {
           <div className="hs-left">
             <a className="hs-ticker" href="https://app.karb.ai/" aria-label="Start your 7-day free trial">
               <span aria-hidden="true">
-                {[0, 1, 2, 3].map((i) => (
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
                   <b key={i}>Start free trial <i>&rarr;</i></b>
                 ))}
               </span>
