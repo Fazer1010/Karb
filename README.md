@@ -25,3 +25,10 @@ npm run build
 ```
 
 Outputs a static build to `dist/`.
+
+## Hosting
+
+Every push to `main` builds the site and deploys it to
+https://fazer1010.github.io/Karb/ (`.github/workflows/deploy.yml`). In the
+repo's settings, Pages > Source must be "GitHub Actions". "Deploy from a
+branch" serves the source files unbuilt, which shows a blank page.
