@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createScene } from "./scene.js";
 
 function followPointer(e) {
   const box = e.currentTarget.getBoundingClientRect();
@@ -9,19 +10,7 @@ function followPointer(e) {
 export default function HeroAndAccountSignup() {
   const stage = useRef(null);
 
-  useEffect(() => {
-    let dispose;
-    let gone = false;
-    import("./scene.js")
-      .then(({ createScene }) => {
-        if (!gone && stage.current) dispose = createScene(stage.current);
-      })
-      .catch(() => {}); // No WebGL: the stage keeps its backdrop and findings.
-    return () => {
-      gone = true;
-      dispose?.();
-    };
-  }, []);
+  useEffect(() => createScene(stage.current), []);
 
   return (
     <>
