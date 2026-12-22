@@ -3,7 +3,7 @@
 .bt-section h2 { font-size: var(--text-section); max-width: 24ch; margin-bottom: var(--space-2xl); }
 .bt-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-lg); }
 .bt-item { padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
-.bt-index { display: block; font-family: var(--font-outlier); font-size: var(--text-sm); color: var(--color-accent); margin-bottom: var(--space-sm); }
+.bt-index { display: block; font-family: var(--font-outlier); font-size: var(--text-sm); color: var(--color-accent-fg); margin-bottom: var(--space-sm); }
 .bt-item h3 { font-size: var(--text-title); margin-bottom: var(--space-xs); }
 .bt-item p { color: var(--color-ink-2); font-size: var(--text-sm); }
 

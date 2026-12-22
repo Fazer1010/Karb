@@ -3,7 +3,7 @@
 .hs-nav { position: sticky; top: 0; z-index: 300; background: color-mix(in oklab, var(--color-paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .hs-nav__row { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: var(--space-lg); }
 .hs-wordmark { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-xl); color: var(--color-ink); text-decoration: none; }
-.hs-wordmark span { font-family: var(--font-outlier); font-weight: 400; font-size: var(--text-sm); color: var(--color-accent); margin-left: var(--space-3xs); }
+.hs-wordmark span { font-family: var(--font-outlier); font-weight: 400; font-size: var(--text-sm); color: var(--color-accent-fg); margin-left: var(--space-3xs); }
 .hs-nav__links { display: flex; align-items: center; gap: var(--space-xl); list-style: none; margin: 0; padding: 0; }
 .hs-nav__links a { display: inline-block; padding: var(--space-xs) var(--space-2xs); font-size: var(--text-md); color: var(--color-muted); text-decoration: none; }
 .hs-nav__links a:hover { color: var(--color-ink); }
@@ -14,13 +14,13 @@
 .hs-btn:hover { background: var(--color-paper-3); }
 .hs-btn:active { transform: translateY(1px); }
 .hs-btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-.hs-btn--primary:hover { background: color-mix(in oklab, var(--color-accent) 85%, white); }
+.hs-btn--primary:hover { background: color-mix(in oklab, var(--color-accent) 88%, black); }
 .hs-btn--quiet { background: transparent; }
 
 .hs-hero { position: relative; padding-top: var(--space-3xl); padding-bottom: var(--space-4xl); overflow: clip; }
 .hs-hero__glow { position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: radial-gradient(60% 55% at 50% 0%, color-mix(in oklab, var(--color-accent) 16%, transparent), transparent 70%),
-    radial-gradient(45% 40% at 50% 10%, color-mix(in oklab, var(--color-ok) 10%, transparent), transparent 70%); }
+  background: radial-gradient(60% 55% at 50% 0%, color-mix(in oklab, var(--color-accent) 12%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 50% 10%, color-mix(in oklab, var(--color-ok) 8%, transparent), transparent 70%); }
 .hs-hero__inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-lg); max-width: 54rem; }
 .hs-hero__inner h1 { font-size: var(--text-display); }
 .hs-hero__lead { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 46ch; }
@@ -31,15 +31,15 @@
 
 .hs-panel-wrap { position: relative; z-index: 1; display: flex; justify-content: center; margin-top: var(--space-3xl); padding-inline: var(--gutter); }
 .hs-panel { width: 100%; max-width: 30rem; background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-lg);
-  box-shadow: 0 1px 0 0 rgba(255,255,255,0.05) inset, 0 30px 60px -30px rgba(0,0,0,0.7); }
+  box-shadow: var(--shadow-card-xl); }
 .hs-panel__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-md); font: 600 var(--text-sm)/1 var(--font-body); color: var(--color-muted); }
 .hs-panel__count { color: var(--color-ink-2); }
 .hs-panel__list { list-style: none; margin: 0 0 var(--space-md); padding: 0; display: grid; gap: var(--space-xs); }
 .hs-panel__list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm); border-radius: 10px; background: var(--color-paper-3); }
 .hs-panel__name { font-size: var(--text-sm); color: var(--color-ink); }
 .hs-chip { display: inline-flex; align-items: center; padding: var(--space-3xs) var(--space-sm); border-radius: 999px; font: 600 var(--text-xs)/1 var(--font-body); flex: 0 0 auto; }
-.hs-chip--flag { color: var(--color-accent); background: var(--color-accent-soft); }
-.hs-chip--ok { color: var(--color-ok); background: var(--color-ok-soft); }
+.hs-chip--flag { color: var(--color-accent-fg); background: var(--color-accent-soft); }
+.hs-chip--ok { color: var(--color-ok-fg); background: var(--color-ok-soft); }
 .hs-panel__link { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); color: var(--color-ink-2); text-decoration: none; }
 .hs-panel__link:hover { color: var(--color-ink); }
 

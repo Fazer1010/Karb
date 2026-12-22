@@ -7,5 +7,5 @@
 .tv-quote { max-width: 48rem; margin: 0 auto; }
 .tv-quote p { font-family: var(--font-display); font-weight: 500; font-size: var(--text-section); line-height: 1.2; color: var(--color-ink); margin-bottom: var(--space-lg); }
 .tv-quote footer { display: flex; flex-direction: column; gap: var(--space-3xs); }
-.tv-quote__name { font-weight: 600; color: var(--color-accent); }
+.tv-quote__name { font-weight: 600; color: var(--color-accent-fg); }
 .tv-quote__role { font-size: var(--text-sm); color: var(--color-muted); }
