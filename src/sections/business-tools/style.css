@@ -4,6 +4,7 @@
 .bt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); }
 .bt-item { display: flex; flex-direction: column; gap: var(--space-xs); min-height: 300px; padding: var(--space-lg); border-radius: 24px; background: var(--color-paper-3); transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
 .bt-item:nth-child(4) { background: var(--color-accent-soft); }
+[data-mode="dark"] .bt-item:nth-child(4), [data-mode="dark"] .bt-item[data-in="on"]:hover { background: radial-gradient(90% 80% at 50% 30%, color-mix(in oklab, var(--color-accent) 24%, transparent), transparent), var(--color-paper-2); }
 .bt-item[data-in="on"]:hover { background: var(--color-accent-soft); transform: translateY(-4px); }
 .bt-index { font-family: var(--font-outlier); color: var(--color-accent-fg); }
 .bt-stage { flex: 1; display: grid; place-items: center; }

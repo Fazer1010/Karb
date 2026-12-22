@@ -27,6 +27,7 @@
 .fg-picker input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: 6px solid var(--color-accent); background: var(--color-paper-2); }
 .fg-tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-xs); }
 .fg-tiles i { height: 40px; border-radius: 10px; background: var(--color-paper-3); transition: background-color var(--dur-short) var(--ease-out), transform 500ms cubic-bezier(0.34, 1.8, 0.64, 1); transform: scale(0.82); }
+[data-mode="dark"] .fg-tiles i:not(.is-on) { background: var(--color-rule); }
 .fg-tiles .is-on { background: var(--color-accent); transform: none; }
 
 .fg-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }

@@ -1,6 +1,8 @@
 .account-protection-root { background: var(--color-paper); }
 .ap-section { padding-block: var(--space-4xl); }
 .ap-demo { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-2xl); align-items: center; margin-bottom: var(--space-lg); padding: var(--space-2xl); border: var(--rule-hair) solid var(--color-rule); border-radius: 28px; background: var(--color-accent-soft); }
+/* A flat amber tint turns muddy on navy, so dark mode uses a glow. */
+[data-mode="dark"] .ap-demo { background: radial-gradient(70% 120% at 78% 50%, color-mix(in oklab, var(--color-accent) 30%, transparent), transparent), var(--color-paper-2); }
 /* The yes: green floods out from the dial. */
 .ap-demo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-ok-soft); clip-path: circle(0 at 78% 50%); transition: clip-path 900ms var(--ease-out); }
 .ap-demo.is-approved::before { clip-path: circle(140% at 78% 50%); }

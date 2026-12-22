@@ -12,6 +12,12 @@ npm install
 npm run dev
 ```
 
+## Light and dark mode
+
+Every colour is a token in `src/tokens.css`: light at `:root`, dark under
+`:root[data-mode="dark"]`. `src/theme.js` switches the mode and remembers the
+visitor's choice. A first visit is light.
+
 ## Build
 
 ```bash

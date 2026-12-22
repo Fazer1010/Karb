@@ -1,10 +1,27 @@
 import { useEffect, useRef } from "react";
 import { createScene } from "./scene.js";
+import { toggleMode, useIsDark } from "../../theme.js";
 
 function followPointer(e) {
   const box = e.currentTarget.getBoundingClientRect();
   e.currentTarget.style.setProperty("--mx", `${e.clientX - box.left}px`);
   e.currentTarget.style.setProperty("--my", `${e.clientY - box.top}px`);
+}
+
+function ModeToggle() {
+  const dark = useIsDark();
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  return (
+    <button className="hs-mode" type="button" aria-label={label} title={label} onClick={(e) => toggleMode(e.currentTarget)}>
+      <svg className="hs-mode__sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2" />
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5" />
+      </svg>
+      <svg className="hs-mode__moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.2 14.4A8.6 8.6 0 0 1 9.6 3.8a8.6 8.6 0 1 0 10.6 10.6Z" />
+      </svg>
+    </button>
+  );
 }
 
 export default function HeroAndAccountSignup() {
@@ -26,6 +43,7 @@ export default function HeroAndAccountSignup() {
             <li><a href="https://karb.ai/faq">FAQ</a></li>
           </ul>
           <div className="hs-nav__actions">
+            <ModeToggle />
             <a className="hs-btn hs-btn--quiet" href="https://app.karb.ai/">Log in</a>
             <a className="hs-btn hs-btn--primary" href="https://app.karb.ai/">Start free trial</a>
           </div>

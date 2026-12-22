@@ -17,6 +17,13 @@
 .hs-btn--primary:hover { background: color-mix(in oklab, var(--color-accent) 88%, black); }
 .hs-btn--quiet { background: transparent; }
 
+.hs-mode { display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-ink); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.hs-mode:hover { background: var(--color-accent-soft); }
+.hs-mode svg { grid-area: 1 / 1; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 500ms var(--ease-out), opacity var(--dur-short) var(--ease-out); }
+/* The icon shows the mode you would switch to. */
+:root:not([data-mode="dark"]) .hs-mode__sun { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+[data-mode="dark"] .hs-mode__moon { opacity: 0; transform: rotate(90deg) scale(0.4); }
+
 .hs-hero { padding-top: var(--space-lg); }
 .hs-bento { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-md); max-width: 1360px; padding-inline: var(--space-lg); }
 .hs-copy { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-lg); padding: var(--space-xl); background: var(--color-paper-2); border: var(--rule-hair) dashed var(--color-rule-2); border-radius: 28px; }
@@ -31,6 +38,7 @@
 
 .hs-stage { position: relative; min-height: 640px; border-radius: 28px; overflow: hidden; border: var(--rule-hair) solid var(--color-rule);
   background: radial-gradient(55% 45% at 50% 42%, color-mix(in oklab, var(--color-accent) 30%, var(--color-paper-2)), transparent 75%), linear-gradient(160deg, var(--color-paper-2), var(--color-paper-3)); }
+[data-mode="dark"] .hs-stage { background: radial-gradient(55% 45% at 50% 42%, color-mix(in oklab, var(--color-accent) 26%, transparent), transparent 75%), linear-gradient(170deg, #1a2550, #33457f); }
 .hs-stage::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 400ms var(--ease-out); background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 40%), color-mix(in oklab, var(--color-accent) 26%, transparent), transparent); }
 .hs-stage:hover::before { opacity: 1; }
 .hs-panel__list li { animation: hs-fade-up 700ms var(--ease-out) backwards; }
@@ -73,4 +81,7 @@
 @media (max-width: 40rem) {
   .hs-hero__actions .hs-btn { width: 100%; }
   .hs-nav__actions .hs-btn--quiet { display: none; }
+  .hs-nav__row { gap: var(--space-sm); }
+  .hs-nav__actions { gap: var(--space-2xs); }
+  .hs-nav__actions .hs-btn { padding-inline: var(--space-md); }
 }

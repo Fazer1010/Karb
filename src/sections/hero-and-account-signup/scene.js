@@ -1,3 +1,5 @@
+import { isDark, onModeChange } from "../../theme.js";
+
 // KARB's published figures. Each tape tears down the middle, so each milestone is [left half, right half].
 const MILESTONES = [
   ["14", "ad accounts connected"],
@@ -16,6 +18,10 @@ const YELLOW = "#ffc83d";
 const ORANGE = "#ff8a1f";
 const BLUE = "#2f7fd0";
 const GREEN = "#4cc27d";
+
+// Only the sky changes with the mode. The rocket and the tapes keep their colours.
+const DAY = { ink: INK, cloud: "#dff3f3", cloudAlt: MINT, puff: "#fff", puffAlt: MINT, shine: "#fff", streak: "rgba(28, 35, 69, 0.13)" };
+const NIGHT = { ink: "#0b1129", cloud: "#5a6fae", cloudAlt: "#465a99", puff: "#dbe4fb", puffAlt: "#9db0e0", shine: "#8a9dd4", streak: "rgba(219, 228, 251, 0.2)" };
 
 // Drawing units: the stage is at least 720 wide, so both ends of a tape always fit.
 const HALF = 315;
@@ -44,6 +50,7 @@ export function createScene(host) {
   let height = 600;
   let pointerX = 0;
   let scroll = 0;
+  let sky = isDark() ? NIGHT : DAY;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const outlined = (path, fill, line = 9) => {
@@ -76,11 +83,26 @@ export function createScene(host) {
     }
     ctx.lineWidth = 7;
     ctx.save();
-    ctx.strokeStyle = "#fff";
+    ctx.strokeStyle = sky.shine;
     ctx.beginPath();
     ctx.arc(-14, -14, 24, Math.PI * 1.05, Math.PI * 1.5);
     ctx.stroke();
     ctx.restore();
+  }
+
+  function moon() {
+    ctx.beginPath();
+    ctx.arc(0, 0, 46, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffe9a8";
+    ctx.fill();
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    ctx.fillStyle = "#f3cf74";
+    for (const [x, y, r] of [[-14, -12, 9], [15, 4, 7], [-6, 19, 6]]) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   function flame(length, w) {
@@ -152,7 +174,7 @@ export function createScene(host) {
     ctx.moveTo(-22, 32);
     ctx.quadraticCurveTo(-34, 46, -41, 60);
     ctx.stroke();
-    ctx.strokeStyle = INK;
+    ctx.strokeStyle = sky.ink;
 
     // The window, name and keel slide across the hull as it rolls.
     at(roll * 16, 0, () => {
@@ -172,7 +194,7 @@ export function createScene(host) {
       ctx.beginPath();
       ctx.arc(0, 122, 12, Math.PI * 1.0, Math.PI * 1.5);
       ctx.stroke();
-      ctx.strokeStyle = INK;
+      ctx.strokeStyle = sky.ink;
       ctx.fillStyle = INK;
       ctx.font = '700 36px "Barlow Condensed", sans-serif';
       ctx.fillText("KARB", 0, 184);
@@ -229,21 +251,33 @@ export function createScene(host) {
     ctx.lineJoin = ctx.lineCap = "round";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.strokeStyle = INK;
+    ctx.strokeStyle = sky.ink;
 
     const tip = height * 0.27 - scroll * 320; // scrolling away launches it
+
+    if (sky === NIGHT) {
+      for (let i = 0; i < 34; i++) {
+        ctx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(t * (0.5 + (i % 5) * 0.2) + i * 2.4));
+        ctx.fillStyle = i % 6 ? "#fff" : YELLOW;
+        ctx.beginPath();
+        ctx.arc(Math.sin(i * 12.9) * width * 0.49, ((i * 0.618) % 1) * height, 1.6 + (i % 3) * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      at(width * 0.33, 118, moon, 0, 0.9);
+    }
 
     for (let i = 0; i < 16; i++) {
       const x = Math.sin(i * 12.9) * width * 0.48;
       const y = ((((i * 0.618) % 1) + t * (0.35 + (i % 4) * 0.09)) % 1) * (height + 160) - 80;
-      ctx.fillStyle = i % 3 ? "rgba(28, 35, 69, 0.13)" : "rgba(255, 170, 40, 0.55)";
+      ctx.fillStyle = i % 3 ? sky.streak : "rgba(255, 170, 40, 0.55)";
       ctx.beginPath();
       ctx.roundRect(x, y, 5, 46, 3);
       ctx.fill();
     }
     for (let i = 0; i < 4; i++) {
       const y = ((i / 4 + t * 0.075) % 1) * (height + 260) - 130;
-      at((i % 2 ? 1 : -1) * width * (0.36 + (i % 3) * 0.05), y, () => cloud(i % 2 ? MINT : "#dff3f3"), 0, 0.72 + (i % 3) * 0.16);
+      at((i % 2 ? 1 : -1) * width * (0.36 + (i % 3) * 0.05), y, () => cloud(i % 2 ? sky.cloudAlt : sky.cloud), 0, 0.72 + (i % 3) * 0.16);
     }
 
     let sinceSnap = Infinity;
@@ -270,7 +304,7 @@ export function createScene(host) {
     for (const { i, life } of puffs) {
       // Billow out, then shrink away.
       const size = 0.95 * Math.sin(Math.PI * life ** 0.7) ** 0.8;
-      at(Math.sin(i * 7.3) * (20 + life * 190), tip + 338 + life * 120, () => cloud(i % 3 ? "#fff" : MINT), 0, size * (i % 2 ? 1 : -1), size);
+      at(Math.sin(i * 7.3) * (20 + life * 190), tip + 338 + life * 120, () => cloud(i % 3 ? sky.puff : sky.puffAlt), 0, size * (i % 2 ? 1 : -1), size);
     }
 
     // Squashes against the tape, then springs long when it breaks.
@@ -329,6 +363,7 @@ export function createScene(host) {
   window.addEventListener("pointermove", onPointer, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
   reduced.addEventListener("change", sync);
+  const stopMode = onModeChange(() => { sky = isDark() ? NIGHT : DAY; sync(); });
   const sizes = new ResizeObserver(resize);
   sizes.observe(host);
   const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
@@ -339,6 +374,7 @@ export function createScene(host) {
   return () => {
     gone = true;
     cancelAnimationFrame(frame);
+    stopMode();
     sizes.disconnect();
     seen.disconnect();
     reduced.removeEventListener("change", sync);
