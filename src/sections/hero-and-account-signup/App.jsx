@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createScene } from "./scene.js";
 import { toggleMode, useIsDark } from "../../theme.js";
 
@@ -24,29 +24,58 @@ function ModeToggle() {
   );
 }
 
+const LINKS = [["Why KARB", "#vision"], ["Product", "#workflow"], ["Pricing", "#pricing"], ["FAQ", "https://karb.ai/faq"]];
+
 export default function HeroAndAccountSignup() {
   const stage = useRef(null);
+  const nav = useRef(null);
+  const [menu, setMenu] = useState(false);
+
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setMenu(false);
+      nav.current.querySelector(".hs-burger").focus();
+    };
+    const onPress = (e) => { if (!nav.current.contains(e.target)) setMenu(false); };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPress);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPress);
+    };
+  }, [menu]);
 
   useEffect(() => createScene(stage.current), []);
 
   return (
     <>
-      <nav className="hs-nav" aria-label="Primary">
+      <nav className="hs-nav" aria-label="Primary" ref={nav}>
         <div className="container hs-nav__row">
           <a className="hs-wordmark" href="#main" aria-label="KARB AI, home">
             KARB<span>ai</span>
           </a>
           <ul className="hs-nav__links">
-            <li><a href="#vision">Why KARB</a></li>
-            <li><a href="#workflow">Product</a></li>
-            <li><a href="#pricing">Pricing</a></li>
-            <li><a href="https://karb.ai/faq">FAQ</a></li>
+            {LINKS.map(([label, href]) => <li key={href}><a href={href}>{label}</a></li>)}
           </ul>
           <div className="hs-nav__actions">
             <ModeToggle />
             <a className="hs-btn hs-btn--quiet" href="https://app.karb.ai/">Log in</a>
             <a className="hs-btn hs-btn--primary" href="https://app.karb.ai/">Start free trial</a>
+            <button className="hs-burger" type="button" aria-label="Menu" aria-expanded={menu} aria-controls="hs-menu" onClick={() => setMenu(!menu)}>
+              <span /><span />
+            </button>
           </div>
+        </div>
+        <div className="hs-menu" id="hs-menu" hidden={!menu}>
+          <ul className="container">
+            {LINKS.map(([label, href]) => <li key={href}><a href={href} onClick={() => setMenu(false)}>{label}</a></li>)}
+            <li className="hs-menu__actions">
+              <a className="hs-btn" href="https://app.karb.ai/">Log in</a>
+              <a className="hs-btn hs-btn--primary" href="https://app.karb.ai/">Start free trial</a>
+            </li>
+          </ul>
         </div>
       </nav>
 

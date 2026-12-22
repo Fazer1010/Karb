@@ -8,7 +8,7 @@
 .cs-tiles i { height: 72px; border-radius: 12px; background: var(--color-ok); }
 .cs-tiles[data-in=""] i { opacity: 0; }
 .cs-tiles[data-in="on"] i { animation: cs-wake 1100ms var(--ease-out) backwards; animation-delay: calc(var(--i) * 80ms); }
-.cs-tiles i:hover { background: var(--color-accent); }
+@media (hover: hover) { .cs-tiles i:hover { background: var(--color-accent); } }
 @keyframes cs-wake { 0% { opacity: 0; background: var(--color-rule-2); transform: translateY(40px) scaleY(0.3); } 45% { opacity: 1; background: var(--color-accent); transform: none; } 70% { background: var(--color-accent); } }
 
 @media (max-width: 40rem) {

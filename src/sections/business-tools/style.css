@@ -2,10 +2,10 @@
 .bt-section { padding-block: var(--space-4xl); }
 .bt-section h2 { font-size: var(--text-section); max-width: 24ch; margin-bottom: var(--space-2xl); }
 .bt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); }
-.bt-item { display: flex; flex-direction: column; gap: var(--space-xs); min-height: 300px; padding: var(--space-lg); border-radius: 24px; background: var(--color-paper-3); transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
-.bt-item:nth-child(4) { background: var(--color-accent-soft); }
-[data-mode="dark"] .bt-item:nth-child(4), [data-mode="dark"] .bt-item[data-in="on"]:hover { background: radial-gradient(90% 80% at 50% 30%, color-mix(in oklab, var(--color-accent) 24%, transparent), transparent), var(--color-paper-2); }
-.bt-item[data-in="on"]:hover { background: var(--color-accent-soft); transform: translateY(-4px); }
+.bt-item { --bt-lit: var(--color-accent-soft); display: flex; flex-direction: column; gap: var(--space-xs); min-height: 300px; padding: var(--space-lg); border-radius: 24px; background: var(--color-paper-3); transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+.bt-item:nth-child(4) { background: var(--bt-lit); }
+@media (hover: hover) { .bt-item[data-in="on"]:hover { background: var(--bt-lit); transform: translateY(-4px); } }
+[data-mode="dark"] .bt-item { --bt-lit: radial-gradient(90% 80% at 50% 30%, color-mix(in oklab, var(--color-accent) 24%, transparent), transparent), var(--color-paper-2); }
 .bt-index { font-family: var(--font-outlier); color: var(--color-accent-fg); }
 .bt-stage { flex: 1; display: grid; place-items: center; }
 .bt-mini { width: min(100%, 220px); --dur: 2.6s; }
@@ -30,7 +30,7 @@
 [data-in="on"] .bt-mini--execute path { animation: bt-tick var(--dur) var(--ease-out) 300ms backwards; }
 [data-in="on"] .bt-trend { animation: bt-trend var(--dur) var(--ease-out) 300ms backwards; }
 [data-in="on"] .bt-mini--track circle { animation: bt-dot var(--dur) var(--ease-out) 300ms backwards; }
-@media (prefers-reduced-motion: no-preference) { .bt-item:hover .bt-mini * { animation-iteration-count: infinite; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .bt-item:hover .bt-mini * { animation-iteration-count: infinite; } }
 @keyframes bt-look { 0% { transform: translate(-10px, -6px); } 30% { transform: translate(70px, 0); } 60% { transform: translate(6px, 26px); } 100% { transform: translate(92px, 12px); } }
 @keyframes bt-file { 0% { opacity: 0; transform: translateY(-46px); } 45%, 100% { opacity: 1; transform: none; } }
 @keyframes bt-rank { 0% { transform: scaleY(0.12); } 40% { transform: scaleY(1.1); } 60%, 100% { transform: none; } }

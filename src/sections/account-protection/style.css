@@ -9,7 +9,7 @@
 .ap-demo h2 { font-size: var(--text-display); max-width: 11ch; margin-bottom: var(--space-md); }
 .ap-demo p { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 36ch; }
 .ap-demo button { display: block; min-height: 52px; margin: var(--space-lg) 0 var(--space-md); padding: 0 var(--space-xl); border: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper-2); font-weight: 600; cursor: pointer; transition: transform 160ms var(--ease-out); }
-.ap-demo button:hover { transform: translateY(-2px); }
+@media (hover: hover) { .ap-demo button:hover { transform: translateY(-2px); } }
 .ap-demo button:active { transform: scale(0.95); }
 .ap-demo small { font-size: var(--text-xs); color: var(--color-ink-2); }
 

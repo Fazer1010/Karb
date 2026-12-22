@@ -359,7 +359,12 @@ export function createScene(host) {
   };
 
   const onPointer = (e) => { pointerX = e.clientX / window.innerWidth - 0.5; };
-  const onScroll = () => { scroll = Math.min(window.scrollY / window.innerHeight, 1); };
+  // Measured from the stage, which sits further down the page on phones and tablets.
+  const onScroll = () => {
+    const box = host.getBoundingClientRect();
+    scroll = Math.min(Math.max((80 - box.top) / box.height, 0), 1);
+  };
+  onScroll();
   window.addEventListener("pointermove", onPointer, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
   reduced.addEventListener("change", sync);

@@ -1,6 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-html { scroll-padding-top: var(--space-2xl); }
+html { scroll-padding-top: 88px; }
 body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; }
 ::selection { background: color-mix(in oklab, var(--color-accent) 25%, transparent); }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -14,6 +14,6 @@ button, input, select, textarea { font: inherit; }
 .num { font-variant-numeric: tabular-nums; }
 /* theme.js spreads the new mode over the old one, so neither should cross-fade. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-@media (max-width: 60rem) { :root { --gutter: 24px; } }
-@media (max-width: 40rem) { :root { --gutter: 16px; } }
+@media (max-width: 60rem) { :root { --gutter: 24px; --space-4xl: 112px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --space-3xl: 72px; --space-4xl: 88px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-delay: 0s !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
