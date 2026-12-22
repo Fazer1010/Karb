@@ -82,13 +82,6 @@ export default function HeroAndAccountSignup() {
       <header className="hs-hero" id="main">
         <div className="container hs-bento">
           <div className="hs-left">
-            <a className="hs-ticker" href="https://app.karb.ai/" aria-label="Start your 7-day free trial">
-              <span aria-hidden="true">
-                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-                  <b key={i}>Start free trial <i>&rarr;</i></b>
-                ))}
-              </span>
-            </a>
             <div className="hs-copy">
               <h1>
                 {["KARB finds", "what\u2019s wrong.", "You decide", "what happens."].map((line, i) => (
