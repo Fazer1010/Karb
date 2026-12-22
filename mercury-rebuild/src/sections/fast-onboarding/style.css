@@ -1,0 +1,17 @@
+.fast-onboarding-root { background: var(--color-paper); }
+.fo-section { padding-block: var(--space-4xl); }
+.fo-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: center; }
+.fo-copy h2 { font-size: var(--text-section); margin-bottom: var(--space-xl); max-width: 20ch; }
+.fo-list { list-style: none; margin: 0; padding: 0; counter-reset: fo; display: grid; }
+.fo-list li { counter-increment: fo; position: relative; padding: var(--space-lg) 0 var(--space-lg) var(--space-2xl); border-top: var(--rule-hair) solid var(--color-rule); }
+.fo-list li::before { content: counter(fo); position: absolute; left: 0; top: var(--space-lg); width: 1.6rem; height: 1.6rem; border-radius: 50%; border: var(--rule-hair) solid var(--color-rule-2); display: flex; align-items: center; justify-content: center; font-family: var(--font-outlier); font-size: var(--text-xs); color: var(--color-muted); }
+.fo-list h3 { font-size: var(--text-title); margin-bottom: var(--space-xs); }
+.fo-list p { color: var(--color-ink-2); max-width: 44ch; }
+
+.fo-visual { display: flex; align-items: center; justify-content: center; }
+.fo-svg { width: 100%; max-width: 22rem; color: var(--color-rule-2); }
+
+@media (max-width: 60rem) {
+  .fo-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .fo-visual { order: -1; max-width: 16rem; margin-inline: auto; }
+}

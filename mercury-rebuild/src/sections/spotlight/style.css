@@ -1,0 +1,5 @@
+.spotlight-root { background: var(--color-paper-3); border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.sp-section { padding-block: var(--space-3xl); }
+.sp-row { text-align: center; }
+.sp-row h2 { font-size: var(--text-section); margin-bottom: var(--space-sm); }
+.sp-row p { color: var(--color-ink-2); }

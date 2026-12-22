@@ -1,0 +1,10 @@
+.account-protection-root { background: var(--color-paper); }
+.ap-section { padding-block: var(--space-4xl); }
+.ap-section h2 { font-size: var(--text-section); margin-bottom: var(--space-2xl); }
+.ap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); }
+.ap-card { background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-xl);
+  box-shadow: 0 1px 0 0 rgba(255,255,255,0.04) inset; }
+.ap-card h3 { font-size: var(--text-title); margin-bottom: var(--space-sm); color: var(--color-accent); }
+.ap-card p { color: var(--color-ink-2); }
+
+@media (max-width: 60rem) { .ap-grid { grid-template-columns: minmax(0, 1fr); } }
