@@ -39,8 +39,22 @@ export default function HeroAndAccountSignup() {
 
       <header className="hs-hero" id="main">
         <div className="container hs-bento">
-          <div className="hs-copy" data-reveal style={{ "--i": 0 }}>
-            <h1>KARB finds what&rsquo;s wrong. You decide what happens.</h1>
+          <div className="hs-left">
+          <a className="hs-ticker" href="https://app.karb.ai/" aria-label="Start your 7-day free trial">
+            <span aria-hidden="true">
+              {[0, 1, 2, 3].map((i) => (
+                <b key={i}>Start free trial <i>&rarr;</i></b>
+              ))}
+            </span>
+          </a>
+          <div className="hs-copy">
+            <h1>
+              {["KARB finds", "what\u2019s wrong.", "You decide", "what happens."].map((line, i) => (
+                <span className="hs-line" key={line}>
+                  <span style={{ "--line": i }}>{line} </span>
+                </span>
+              ))}
+            </h1>
             <p className="hs-hero__lead">
               KARB shows you which Meta Ads accounts need attention. <mark>Your team decides what gets changed.</mark>
             </p>
@@ -52,6 +66,8 @@ export default function HeroAndAccountSignup() {
               <div><dt>Ad spend analysed</dt><dd>&pound;150k+</dd></div>
               <div><dt>Account issues identified</dt><dd>100+</dd></div>
             </dl>
+          </div>
+
           </div>
 
           <div className="hs-stage" data-reveal style={{ "--i": 2 }}>
@@ -76,17 +92,6 @@ export default function HeroAndAccountSignup() {
           </div>
         </div>
 
-        <div className="hs-marquee" aria-hidden="true">
-          <div className="hs-marquee__track">
-            {[0, 1].map((copy) => (
-              <span key={copy}>
-                {["Audit", "Context", "Optimise", "Execute", "Track", "Audit", "Context", "Optimise", "Execute", "Track"].map((w, i) => (
-                  <b key={i}>{w}</b>
-                ))}
-              </span>
-            ))}
-          </div>
-        </div>
       </header>
     </>
   );

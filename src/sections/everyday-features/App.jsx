@@ -4,7 +4,7 @@ const FEATURES = [
   {
     key: "audits",
     title: "Account audits",
-    body: "Around 40 checks run on every connected account: tracking, links, setup. Nothing gets missed because nobody had time to look.",
+    body: "Around 40 checks run on every connected account: tracking, links, setup. Start with what KARB flags instead of opening every account.",
   },
   {
     key: "context",
