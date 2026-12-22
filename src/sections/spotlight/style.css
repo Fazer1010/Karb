@@ -1,5 +1,20 @@
-.spotlight-root { background: var(--color-paper-3); border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.sp-section { padding-block: var(--space-3xl); }
-.sp-row { text-align: center; }
-.sp-row h2 { font-size: var(--text-section); margin-bottom: var(--space-sm); }
-.sp-row p { color: var(--color-ink-2); }
+.spotlight-root { background: var(--color-paper-3); border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); overflow: clip; }
+.sp-section { padding-block: var(--space-4xl); }
+.sp-row { position: relative; text-align: center; }
+.sp-row h2 { position: relative; font-size: var(--text-display); margin-bottom: var(--space-sm); }
+.sp-row p { position: relative; font-size: var(--text-lead); color: var(--color-ink-2); }
+.sp-medal { position: relative; width: 190px; height: 190px; margin: 0 auto var(--space-xl); perspective: 900px; }
+.sp-rays { position: absolute; inset: -240px; border-radius: 50%; background: repeating-conic-gradient(color-mix(in oklab, var(--color-accent) 24%, transparent) 0 8deg, transparent 8deg 20deg); mask-image: radial-gradient(closest-side, black 25%, transparent); }
+.sp-coin { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border-radius: 50%; border: 8px solid color-mix(in oklab, var(--color-accent) 80%, black); outline: 2px dashed var(--color-accent-ink); outline-offset: -20px; background: linear-gradient(145deg, color-mix(in oklab, var(--color-accent) 45%, white), var(--color-accent)); box-shadow: var(--shadow-card-xl); }
+.sp-coin b { font: 700 3.25rem/1 var(--font-display); color: var(--color-accent-ink); }
+.sp-coin::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(110deg, transparent 42%, rgb(255 255 255 / 0.75) 50%, transparent 58%); transform: translateX(100%); }
+.sp-medal[data-in=""] > * { opacity: 0; }
+.sp-medal[data-in="on"] .sp-coin { animation: sp-toss 1700ms var(--ease-out) backwards; }
+@media (prefers-reduced-motion: no-preference) {
+  .sp-medal[data-in="on"] .sp-rays { animation: m-pop 1400ms var(--ease-out) 500ms backwards, sp-turn 60s linear infinite; }
+  .sp-medal[data-in="on"] .sp-coin::after { animation: sp-shine 5s ease-in-out 1500ms infinite; }
+}
+@keyframes sp-toss { from { opacity: 0; transform: translateY(180px) rotateY(1080deg) scale(0.5); } }
+@keyframes sp-turn { to { rotate: 360deg; } }
+@keyframes sp-shine { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
+@media (max-width: 40rem) { .sp-section { padding-block: var(--space-3xl); } .sp-rays { inset: -140px; } }

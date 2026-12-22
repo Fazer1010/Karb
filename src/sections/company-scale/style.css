@@ -1,15 +1,19 @@
 .company-scale-root { background: var(--color-paper-3); border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.cs-section { padding-block: var(--space-3xl); }
+.cs-section { padding-block: var(--space-4xl); }
 .cs-section h2 { font-size: var(--text-section); max-width: 30ch; margin-bottom: var(--space-2xl); }
-.cs-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: var(--space-lg); }
-.cs-stats > * { padding-inline: var(--space-lg); border-left: var(--rule-hair) solid var(--color-rule); }
-.cs-stats > :first-child { padding-left: 0; border-left: 0; }
-.cs-stats b { display: block; font: 500 var(--text-3xl)/1 var(--font-outlier); color: var(--color-ink); margin-bottom: var(--space-xs); }
-.cs-stats span { font-size: var(--text-sm); color: var(--color-muted); }
-.cs-award { font-size: var(--text-sm); color: var(--color-muted); }
+.cs-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl); margin-bottom: var(--space-2xl); }
+.cs-stats b { display: block; margin-bottom: var(--space-sm); font: 400 clamp(2.75rem, 6vw, 5.25rem)/1 var(--font-outlier); letter-spacing: -0.05em; white-space: nowrap; }
+.cs-stats div > span { color: var(--color-ink-2); }
+.cs-tiles { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: var(--space-xs); }
+.cs-tiles i { height: 72px; border-radius: 12px; background: var(--color-ok); }
+.cs-tiles[data-in=""] i { opacity: 0; }
+.cs-tiles[data-in="on"] i { animation: cs-wake 1100ms var(--ease-out) backwards; animation-delay: calc(var(--i) * 80ms); }
+.cs-tiles i:hover { background: var(--color-accent); }
+@keyframes cs-wake { 0% { opacity: 0; background: var(--color-rule-2); transform: translateY(40px) scaleY(0.3); } 45% { opacity: 1; background: var(--color-accent); transform: none; } 70% { background: var(--color-accent); } }
 
-@media (max-width: 60rem) {
-  .cs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cs-stats > * { padding: var(--space-md) 0; border-left: 0; }
-  .cs-stats > :nth-child(odd) { padding-left: 0; }
+@media (max-width: 40rem) {
+  .cs-section { padding-block: var(--space-3xl); }
+  .cs-stats { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  .cs-tiles { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .cs-tiles i { height: 44px; }
 }

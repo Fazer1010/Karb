@@ -1,68 +1,83 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Words } from "../../motion.jsx";
+import { ApprovalVisual, AuditVisual, ContextVisual, TrackingVisual } from "./visuals.jsx";
 
 const FEATURES = [
   {
     key: "audits",
+    Visual: AuditVisual,
     title: "Account audits",
     body: "Around 40 checks run on every connected account: tracking, links, setup. Start with what KARB flags instead of opening every account.",
   },
   {
     key: "context",
+    Visual: ContextVisual,
     title: "Context rules",
     body: "Each client's own targets and rules, saved once. KARB checks every finding against them before it recommends anything.",
   },
   {
     key: "approvals",
+    Visual: ApprovalVisual,
     title: "Approved changes",
     body: "KARB recommends; your team decides. Supported changes are approved and applied in KARB; others you make manually.",
   },
   {
     key: "tracking",
+    Visual: TrackingVisual,
     title: "Outcome tracking",
     body: "Before and after, against the client's own target — not a generic benchmark. See whether an approved change actually worked.",
   },
 ];
 
 export default function EverydayFeatures() {
-  const [active, setActive] = useState(FEATURES[0].key);
-  const current = FEATURES.find((f) => f.key === active) ?? FEATURES[0];
+  const [active, setActive] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [inView, setInView] = useState(false);
+  const grid = useRef(null);
+  const { title, Visual } = FEATURES[active];
+
+  useEffect(() => {
+    const seen = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.3 });
+    seen.observe(grid.current);
+    return () => seen.disconnect();
+  }, []);
 
   return (
     <section className="ef-section" id="workflow">
-      <div className="container ef-grid">
+      <div className={"container ef-grid" + (inView ? "" : " is-paused")} ref={grid}>
         <div className="ef-copy">
-          <h2>Everything an audit should catch. All in one place.</h2>
-          <ul className="ef-list">
-            {FEATURES.map((f) => (
-              <li key={f.key}>
+          <h2 data-in=""><Words>Everything an audit should catch. All in one place.</Words></h2>
+          <ul className="ef-list m-stagger" data-in="">
+            {FEATURES.map((f, i) => (
+              <li key={f.key} className={i === active ? "is-active" : ""}>
                 <button
                   type="button"
-                  className={"ef-list__item" + (f.key === active ? " is-active" : "")}
-                  onClick={() => setActive(f.key)}
-                  aria-expanded={f.key === active}
+                  aria-expanded={i === active}
+                  aria-controls={`ef-${f.key}`}
+                  onClick={() => {
+                    setAuto(false);
+                    setActive(i);
+                  }}
                 >
-                  <span className="ef-list__title">{f.title}</span>
-                  {f.key === active && <span className="ef-list__body">{f.body}</span>}
+                  {f.title}
                 </button>
+                <div className="ef-list__fold" id={`ef-${f.key}`}><p>{f.body}</p></div>
+                {/* The bar is the timer: when it fills, the next feature opens. */}
+                {auto && i === active && (
+                  <span className="ef-list__bar" onAnimationEnd={() => setActive((active + 1) % FEATURES.length)} />
+                )}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="ef-visual" aria-live="polite">
-          <article className="ef-panel">
+        <div className="ef-visual m-up" data-in="">
+          <article className="ef-panel" aria-label={`${title}, illustrative example`}>
             <header className="ef-panel__head">
-              <span>Client A&rsquo;s Meta Ads account</span>
-              <span className="ef-chip">{current.title}</span>
+              <span>Client A, illustrative account</span>
+              <span className="ef-chip" key={title}>{title}</span>
             </header>
-            <div className="ef-panel__body">
-              <h3>Fix conflicting discount offers</h3>
-              <dl className="ef-diffs">
-                <div className="ef-row ef-row--bad"><dt>Primary text</dt><dd>30% off</dd></div>
-                <div className="ef-row"><dt>Headline</dt><dd>10% off</dd></div>
-              </dl>
-              <p className="ef-reason">Conflicting offers confuse shoppers; no purchases during the measured period.</p>
-            </div>
+            <div className="ef-panel__body" key={active}><Visual /></div>
           </article>
         </div>
       </div>

@@ -1,5 +1,11 @@
 import { useEffect, useRef } from "react";
 
+function followPointer(e) {
+  const box = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - box.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - box.top}px`);
+}
+
 export default function HeroAndAccountSignup() {
   const stage = useRef(null);
 
@@ -40,37 +46,36 @@ export default function HeroAndAccountSignup() {
       <header className="hs-hero" id="main">
         <div className="container hs-bento">
           <div className="hs-left">
-          <a className="hs-ticker" href="https://app.karb.ai/" aria-label="Start your 7-day free trial">
-            <span aria-hidden="true">
-              {[0, 1, 2, 3].map((i) => (
-                <b key={i}>Start free trial <i>&rarr;</i></b>
-              ))}
-            </span>
-          </a>
-          <div className="hs-copy">
-            <h1>
-              {["KARB finds", "what\u2019s wrong.", "You decide", "what happens."].map((line, i) => (
-                <span className="hs-line" key={line}>
-                  <span style={{ "--line": i }}>{line} </span>
-                </span>
-              ))}
-            </h1>
-            <p className="hs-hero__lead">
-              KARB shows you which Meta Ads accounts need attention. <mark>Your team decides what gets changed.</mark>
-            </p>
-            <div className="hs-hero__actions">
-              <a className="hs-btn hs-btn--primary" href="https://app.karb.ai/">Start 7-day free trial</a>
-              <a className="hs-btn" href="https://calendly.com/karthik-karb/30min">Book a demo</a>
+            <a className="hs-ticker" href="https://app.karb.ai/" aria-label="Start your 7-day free trial">
+              <span aria-hidden="true">
+                {[0, 1, 2, 3].map((i) => (
+                  <b key={i}>Start free trial <i>&rarr;</i></b>
+                ))}
+              </span>
+            </a>
+            <div className="hs-copy">
+              <h1>
+                {["KARB finds", "what\u2019s wrong.", "You decide", "what happens."].map((line, i) => (
+                  <span className="hs-line" key={line}>
+                    <span style={{ "--line": i }}>{line} </span>
+                  </span>
+                ))}
+              </h1>
+              <p className="hs-hero__lead">
+                KARB shows you which Meta Ads accounts need attention. <mark>Your team decides what gets changed.</mark>
+              </p>
+              <div className="hs-hero__actions">
+                <a className="hs-btn hs-btn--primary" href="https://app.karb.ai/">Start 7-day free trial</a>
+                <a className="hs-btn" href="https://calendly.com/karthik-karb/30min">Book a demo</a>
+              </div>
+              <dl className="hs-stats">
+                <div><dt>Ad spend analysed</dt><dd>&pound;150k+</dd></div>
+                <div><dt>Account issues identified</dt><dd>100+</dd></div>
+              </dl>
             </div>
-            <dl className="hs-stats">
-              <div><dt>Ad spend analysed</dt><dd>&pound;150k+</dd></div>
-              <div><dt>Account issues identified</dt><dd>100+</dd></div>
-            </dl>
           </div>
 
-          </div>
-
-          <div className="hs-stage" data-reveal style={{ "--i": 2 }}>
+          <div className="hs-stage" onPointerMove={followPointer} data-reveal style={{ "--i": 2 }}>
             <div className="hs-stage__canvas" ref={stage} aria-hidden="true" />
             <article className="hs-panel" aria-label="Example KARB findings">
               <header className="hs-panel__head">Example findings</header>
@@ -91,7 +96,6 @@ export default function HeroAndAccountSignup() {
             </article>
           </div>
         </div>
-
       </header>
     </>
   );

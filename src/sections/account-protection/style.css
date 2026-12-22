@@ -1,10 +1,44 @@
 .account-protection-root { background: var(--color-paper); }
 .ap-section { padding-block: var(--space-4xl); }
-.ap-section h2 { font-size: var(--text-section); margin-bottom: var(--space-2xl); }
+.ap-demo { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-2xl); align-items: center; margin-bottom: var(--space-lg); padding: var(--space-2xl); border: var(--rule-hair) solid var(--color-rule); border-radius: 28px; background: var(--color-accent-soft); }
+/* The yes: green floods out from the dial. */
+.ap-demo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-ok-soft); clip-path: circle(0 at 78% 50%); transition: clip-path 900ms var(--ease-out); }
+.ap-demo.is-approved::before { clip-path: circle(140% at 78% 50%); }
+.ap-demo h2 { font-size: var(--text-display); max-width: 11ch; margin-bottom: var(--space-md); }
+.ap-demo p { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 36ch; }
+.ap-demo button { display: block; min-height: 52px; margin: var(--space-lg) 0 var(--space-md); padding: 0 var(--space-xl); border: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper-2); font-weight: 600; cursor: pointer; transition: transform 160ms var(--ease-out); }
+.ap-demo button:hover { transform: translateY(-2px); }
+.ap-demo button:active { transform: scale(0.95); }
+.ap-demo small { font-size: var(--text-xs); color: var(--color-ink-2); }
+
+.ap-dial { position: relative; width: min(100%, 340px); margin-inline: auto; }
+.ap-dial svg { width: 100%; transform: rotate(-90deg); }
+.ap-dial circle { fill: var(--color-paper-2); stroke: color-mix(in oklab, var(--color-ink) 10%, transparent); stroke-width: 14; }
+.ap-dial .ap-dial__fill { fill: none; stroke: var(--color-accent); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 50; transition: stroke-dashoffset 1000ms var(--ease-out), stroke 500ms var(--ease-out); }
+.is-approved .ap-dial__fill { stroke: var(--color-ok); stroke-dashoffset: 40; }
+[data-in="on"] .ap-dial__fill { animation: m-draw 1400ms var(--ease-out) 300ms backwards; }
+.ap-dial__text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-xs); }
+.ap-dial__text > span { font-size: var(--text-sm); color: var(--color-muted); }
+.ap-dial b { display: grid; overflow: hidden; font: 400 clamp(3rem, 6vw, 4.5rem)/1.1 var(--font-outlier); }
+.ap-dial s { grid-area: 1 / 1; text-decoration: none; transition: transform 700ms var(--ease-out); }
+.ap-dial s:last-child { transform: translateY(110%); }
+.is-approved .ap-dial s:first-child { transform: translateY(-110%); }
+.is-approved .ap-dial s:last-child { transform: none; }
+.ap-dial em { font-style: normal; font-weight: 600; font-size: var(--text-sm); color: var(--color-accent-fg); }
+.is-approved .ap-dial em { color: var(--color-ok-fg); }
+
 .ap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); }
-.ap-card { background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-xl);
-  box-shadow: var(--shadow-card); }
+/* The border lights up around the pointer, across neighbouring cards. */
+.ap-card { padding: var(--space-xl); border: 2px solid transparent; border-radius: 24px; box-shadow: var(--shadow-card);
+  background: linear-gradient(var(--color-paper-2), var(--color-paper-2)) padding-box, radial-gradient(280px circle at var(--mx, -400px) var(--my, -400px), var(--color-accent), transparent) border-box, linear-gradient(var(--color-rule), var(--color-rule)) border-box; }
 .ap-card h3 { font-size: var(--text-title); margin-bottom: var(--space-sm); color: var(--color-accent-fg); }
 .ap-card p { color: var(--color-ink-2); }
 
 @media (max-width: 60rem) { .ap-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 48rem) {
+  .ap-section { padding-block: var(--space-3xl); }
+  .ap-demo { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding: var(--space-lg); }
+  .ap-demo::before { clip-path: circle(0 at 50% 75%); }
+  .ap-demo.is-approved::before { clip-path: circle(140% at 50% 75%); }
+  .ap-dial { max-width: 260px; }
+}

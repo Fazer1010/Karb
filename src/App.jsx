@@ -1,3 +1,5 @@
+import { useScrollIn } from "./useScrollIn.js";
+import "./motion.css";
 import HeroAndAccountSignup from "./sections/hero-and-account-signup/App.jsx";
 import "./sections/hero-and-account-signup/style.css";
 import EverydayFeatures from "./sections/everyday-features/App.jsx";
@@ -20,6 +22,8 @@ import Footer from "./sections/footer/App.jsx";
 import "./sections/footer/style.css";
 
 export default function App() {
+  useScrollIn();
+
   return (
     <>
       <div className="hero-and-account-signup-root"><HeroAndAccountSignup /></div>

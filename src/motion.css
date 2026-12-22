@@ -1,0 +1,23 @@
+.m-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.m-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.16em; margin-bottom: -0.16em; }
+.m-word > span { display: inline-block; }
+
+[data-in=""] .m-word > span, [data-in=""].m-up, [data-in=""].m-stagger > * { opacity: 0; }
+[data-in="on"] .m-word > span { animation: m-word 800ms var(--ease-out) backwards; animation-delay: calc(var(--w) * 55ms); }
+[data-in="on"].m-up { animation: m-up 900ms var(--ease-out) backwards; }
+[data-in="on"].m-stagger > * { animation: m-up 900ms var(--ease-out) backwards; }
+.m-stagger > :nth-child(2) { animation-delay: 110ms !important; }
+.m-stagger > :nth-child(3) { animation-delay: 220ms !important; }
+.m-stagger > :nth-child(4) { animation-delay: 330ms !important; }
+.m-stagger > :nth-child(5) { animation-delay: 440ms !important; }
+.m-stagger > :nth-child(6) { animation-delay: 550ms !important; }
+
+@keyframes m-word { from { transform: translateY(110%); } }
+@keyframes m-up { from { opacity: 0; transform: translateY(36px); } }
+@keyframes m-pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes m-draw { from { stroke-dashoffset: 100; } }
+@keyframes m-grow-x { from { transform: scaleX(0); } }
+@keyframes m-grow-y { from { transform: scaleY(0); } }
+@keyframes m-slide { to { transform: translateX(-50%); } }
+
+@media print { [data-in] .m-word > span, [data-in], [data-in] > * { opacity: 1 !important; } }

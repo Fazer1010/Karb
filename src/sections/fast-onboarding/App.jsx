@@ -1,10 +1,14 @@
+import { Words } from "../../motion.jsx";
+
+const CLIENTS = ["Client A", "Client B", "Client C", "Client D"];
+
 export default function FastOnboarding() {
   return (
     <section className="fo-section">
       <div className="container fo-grid">
         <div className="fo-copy">
-          <h2>Get set up fast. Stay in control forever.</h2>
-          <ol className="fo-list">
+          <h2 data-in=""><Words>Get set up fast. Stay in control.</Words></h2>
+          <ol className="fo-list m-stagger" data-in="">
             <li>
               <h3>Connect your account, start free</h3>
               <p>Link your Meta Ads account and start a 7-day free trial. Cancel before it ends to avoid charges.</p>
@@ -19,19 +23,35 @@ export default function FastOnboarding() {
             </li>
           </ol>
         </div>
-        <div className="fo-visual" aria-hidden="true">
-          <svg viewBox="0 0 320 320" className="fo-svg">
-            <g stroke="currentColor" strokeWidth="1" fill="none" opacity="0.5">
-              <path d="M40 60 C 120 60, 180 160, 260 160" />
-              <path d="M40 120 C 120 120, 180 160, 260 160" />
-              <path d="M40 180 C 120 180, 180 160, 260 160" />
-              <path d="M40 240 C 120 240, 180 160, 260 160" />
+        <div className="fo-visual" aria-hidden="true" data-in="">
+          <svg viewBox="0 0 520 420" className="fo-svg">
+            {CLIENTS.map((name, i) => {
+              const y = 60 + i * 100;
+              const path = `M132 ${y} C 220 ${y}, 220 210, 300 210`;
+              return (
+                <g key={name} style={{ "--i": i }}>
+                  <path className="fo-wire" d={path} pathLength="100" />
+                  <path className="fo-pulse" d={path} pathLength="100" />
+                  <g className="fo-client">
+                    <rect x="8" y={y - 26} width="124" height="52" rx="14" />
+                    <text x="70" y={y + 6} textAnchor="middle">{name}</text>
+                  </g>
+                </g>
+              );
+            })}
+            <path className="fo-wire" d="M372 210 H 420" pathLength="100" />
+            <path className="fo-pulse fo-pulse--ok" d="M372 210 H 420" pathLength="100" />
+            <g className="fo-core">
+              <circle className="fo-ripple" cx="336" cy="210" r="38" />
+              <circle className="fo-dial" cx="336" cy="210" r="48" />
+              <circle className="fo-hub" cx="336" cy="210" r="37" />
+              <text x="336" y="217" textAnchor="middle">KARB</text>
             </g>
-            <circle cx="40" cy="60" r="4" fill="var(--color-bad)" />
-            <circle cx="40" cy="120" r="4" fill="var(--color-accent)" />
-            <circle cx="40" cy="180" r="4" fill="var(--color-accent)" />
-            <circle cx="40" cy="240" r="4" fill="var(--color-bad)" />
-            <circle cx="260" cy="160" r="9" fill="var(--color-ok)" />
+            <g className="fo-yes">
+              <circle cx="456" cy="210" r="36" />
+              <path d="M440 211 l11 11 l21 -23" pathLength="100" />
+              <text x="456" y="274" textAnchor="middle">You approve</text>
+            </g>
           </svg>
         </div>
       </div>
