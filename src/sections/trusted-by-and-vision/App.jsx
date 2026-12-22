@@ -3,6 +3,20 @@ import founderPhoto from "./assets/karthik-prasad.jpg";
 
 const BADGES = ["Techstars", "Techstart Ventures", "Catalyst", "Go Succeed", "Invest Northern Ireland", "Innovate UK", "Queen\u2019s University Belfast"];
 
+const FACTS = [["8 years", "in performance marketing"], ["500+", "ad accounts managed"], ["£15m+", "ad spend overseen"]];
+
+function tilt(e) {
+  if (e.pointerType !== "mouse") return;
+  const box = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--px", (e.clientX - box.left) / box.width - 0.5);
+  e.currentTarget.style.setProperty("--py", (e.clientY - box.top) / box.height - 0.5);
+}
+
+function settle(e) {
+  e.currentTarget.style.setProperty("--px", 0);
+  e.currentTarget.style.setProperty("--py", 0);
+}
+
 export default function TrustedByAndVision() {
   return (
     <section className="tv-section" id="vision">
@@ -19,8 +33,18 @@ export default function TrustedByAndVision() {
         </div>
 
         <figure className="tv-quote">
-          <div className="tv-quote__photo" data-in="">
-            <img src={founderPhoto} alt="Karthik Prasad, founder of KARB AI" width={420} height={486} />
+          <div className="tv-portrait" data-in="" onPointerMove={tilt} onPointerLeave={settle}>
+            <div className="tv-portrait__card">
+              <div className="tv-portrait__photo">
+                <div><img src={founderPhoto} alt="Karthik Prasad, founder of KARB AI" width={420} height={486} /></div>
+              </div>
+              {/* The same facts are in the text beside the photo. */}
+              <ul aria-hidden="true">
+                {FACTS.map(([value, label], i) => (
+                  <li key={label} style={{ "--i": i }}><span><b>{value}</b> {label}</span></li>
+                ))}
+              </ul>
+            </div>
           </div>
           <blockquote className="tv-quote__body m-stagger" data-in="">
             <h2><Words>I’ve been in your position.</Words></h2>

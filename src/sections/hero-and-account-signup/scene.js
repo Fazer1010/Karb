@@ -1,11 +1,47 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-const AMBER = new THREE.Color("#f08c00");
-const GREEN = new THREE.Color("#1f9d55");
+// KARB's published figures. Each tape tears down the middle, so each milestone is [left half, right half].
+const MILESTONES = [
+  ["14", "ad accounts connected"],
+  ["100+", "issues identified"],
+  ["£50k+", "monitored every month"],
+  ["£150k+", "ad spend analysed"],
+  ["NI 2026", "Start-Up of the Year"],
+];
 
-/** KARB's review gate: account cards arrive flagged amber and leave cleared green once through it. */
+const AMBER = new THREE.Color("#f5a524");
+const GREEN = new THREE.Color("#4cc27d");
+const HALF = 3.15; // length of half a tape
+const GAP = 4.3; // distance between milestones
+const SPEED = 0.95;
+const NOSE = 0.8; // height of the rocket's tip
+const STRETCH = 0.75; // how far a tape is pushed before it snaps
+const STILL = 5.4; // the moment shown when motion is reduced
+
+function paintHalf(text, side) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1000;
+  canvas.height = 200;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, 1000, 200);
+  // Hazard stripes at the anchored end.
+  ctx.fillStyle = "#171c26";
+  for (let i = 0; i < 3; i++) {
+    const x = side < 0 ? 20 + i * 44 : 850 + i * 44;
+    ctx.beginPath();
+    ctx.moveTo(x + 20, 0); ctx.lineTo(x + 42, 0); ctx.lineTo(x + 22, 200); ctx.lineTo(x, 200);
+    ctx.fill();
+  }
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `600 ${side < 0 ? 150 : 98}px "Barlow Condensed", sans-serif`;
+  ctx.fillText(text, side < 0 ? 520 : 465, 106);
+  return canvas;
+}
+
+/** KARB's rocket climbs for ever, stretching and snapping a tape at every milestone. */
 export function createScene(host) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -17,94 +53,153 @@ export function createScene(host) {
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = env.texture;
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
-  camera.position.set(0, 1.9, 11);
-  camera.lookAt(0, 0, 0);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
+  camera.position.set(0, 0, 11.5);
 
-  const gold = new THREE.MeshPhysicalMaterial({ color: "#e9b978", metalness: 1, roughness: 0.22, clearcoat: 1 });
-  const chrome = new THREE.MeshPhysicalMaterial({ color: "#dfe4ee", metalness: 1, roughness: 0.14 });
-  const ink = new THREE.MeshPhysicalMaterial({ color: "#2b303b", metalness: 0.8, roughness: 0.35 });
-  const porcelain = new THREE.MeshPhysicalMaterial({ color: "#ffffff", metalness: 0.15, roughness: 0.3, clearcoat: 1 });
-  const line = new THREE.MeshStandardMaterial({ color: "#b9c0cf", roughness: 0.5 });
-
-  const engine = new THREE.Group();
-  scene.add(engine);
-  const add = (geometry, material, x = 0, y = 0, z = 0, parent = engine) => {
+  const add = (geometry, material, x = 0, y = 0, z = 0, parent = scene) => {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
     parent.add(mesh);
     return mesh;
   };
+  const metal = (color, roughness, metalness = 1) => new THREE.MeshPhysicalMaterial({ color, roughness, metalness, clearcoat: 1 });
+  const porcelain = metal("#ffffff", 0.25, 0.1);
+  const amber = metal("#f08c00", 0.25, 0.35);
+  const chrome = metal("#dfe4ee", 0.14);
+  const ink = metal("#1b2130", 0.2, 0.6);
 
-  // The gate stands across the card path, so its face looks along x.
-  const gate = new THREE.Group();
-  gate.rotation.y = Math.PI / 2;
-  engine.add(gate);
-  add(new THREE.TorusGeometry(1.8, 0.2, 32, 128), gold, 0, 0, 0, gate);
-  add(new THREE.TorusGeometry(2.14, 0.045, 16, 128), chrome, 0, 0, 0, gate);
-  const dial = new THREE.Group();
-  gate.add(dial);
-  add(new THREE.TorusGeometry(1.48, 0.05, 16, 128), chrome, 0, 0, 0, dial);
-  for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 2;
-    add(new THREE.BoxGeometry(0.14, 0.035, 0.05), ink, Math.cos(a) * 1.6, Math.sin(a) * 1.6, 0, dial).rotation.z = a;
-  }
-  const veil = new THREE.MeshBasicMaterial({ color: AMBER, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false });
-  add(new THREE.CircleGeometry(1.42, 64), veil, 0, 0, 0, gate);
-
-  const flows = [];
-  for (let i = 0; i < 14; i++) {
-    const lane = i / 13 - 0.5;
-    const points = Array.from({ length: 7 }, (_, k) => {
-      const x = (k - 3) * 1.75;
-      const spread = 0.25 + Math.abs(k - 3) * 0.3;
-      return new THREE.Vector3(x, -1.35 - Math.abs(k - 3) * 0.08 + Math.sin(k * 1.9 + i) * 0.16, lane * spread * 3 + Math.sin(k * 1.3 + i * 2) * 0.2);
-    });
-    const material = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: { time: { value: 0 }, phase: { value: i * 0.37 }, before: { value: AMBER }, after: { value: GREEN } },
-      vertexShader: "varying float u; void main() { u = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: "uniform float time; uniform float phase; uniform vec3 before; uniform vec3 after; varying float u; void main() { float pulse = pow(0.5 + 0.5 * sin((u * 1.8 - time * 0.35 + phase) * 6.2831), 3.0); vec3 tint = mix(before, after, smoothstep(0.42, 0.58, u)); gl_FragColor = vec4(tint, pulse * smoothstep(0.0, 0.2, u) * (1.0 - smoothstep(0.8, 1.0, u)) * 0.75);\n#include <colorspace_fragment>\n}",
-    });
-    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 120, 0.018, 6), material);
-    flows.push(material);
-  }
-
-  const plate = new RoundedBoxGeometry(1.15, 1.5, 0.12, 4, 0.06);
-  const row = new RoundedBoxGeometry(0.75, 0.09, 0.04, 2, 0.02);
-  const badge = new RoundedBoxGeometry(0.5, 0.2, 0.05, 3, 0.025);
-  const cards = Array.from({ length: 5 }, (_, i) => {
-    const card = new THREE.Group();
-    engine.add(card);
-    add(plate, porcelain, 0, 0, 0, card);
-    const status = new THREE.MeshStandardMaterial({ roughness: 0.35 });
-    add(badge, status, -0.14, 0.45, 0.07, card);
-    for (let r = 0; r < 3; r++) add(row, line, -0.02, 0.08 - r * 0.27, 0.07, card).scale.x = 1 - ((i + r) % 3) * 0.2;
-    return { card, status, offset: i / 5 };
+  // Rocket, built with its tip at y = 0.
+  const rocket = new THREE.Group();
+  scene.add(rocket);
+  const hull = new THREE.Group();
+  rocket.add(hull);
+  const lathe = (points) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 64);
+  const ogive = Array.from({ length: 14 }, (_, i) => {
+    const k = i / 13;
+    return [0.5 * Math.sin(((1 - k) * Math.PI) / 2) ** 0.8, -1.05 + k * 1.05];
   });
-  const light = new THREE.PointLight("#ffaa33", 6, 6);
-  engine.add(light);
+  add(lathe([[0.36, -2.35], [0.46, -2.05], [0.5, -1.7], ...ogive.slice(0, 8)]), porcelain, 0, 0, 0, hull);
+  add(lathe(ogive.slice(7)), amber, 0, 0, 0, hull);
+  add(new THREE.TorusGeometry(0.44, 0.035, 16, 64), chrome, 0, -2.1, 0, hull).rotation.x = Math.PI / 2;
+  add(new THREE.CylinderGeometry(0.24, 0.36, 0.26, 48), ink, 0, -2.46, 0, hull);
+  const porthole = add(new THREE.TorusGeometry(0.2, 0.05, 20, 48), chrome, 0, -1.06, 0.47, hull);
+  add(new THREE.SphereGeometry(0.19, 32, 16), new THREE.MeshStandardMaterial({ color: "#4a78c4", roughness: 0.55 }), 0, 0, 0.02, porthole).scale.z = 0.3;
+  const finShape = new THREE.Shape();
+  finShape.moveTo(0, 0);
+  finShape.bezierCurveTo(0.35, -0.12, 0.55, -0.5, 0.56, -1);
+  finShape.bezierCurveTo(0.36, -0.82, 0.2, -0.76, -0.06, -0.72);
+  const finGeometry = new THREE.ExtrudeGeometry(finShape, { depth: 0.07, bevelSize: 0.025, bevelThickness: 0.025, bevelSegments: 4, curveSegments: 20 });
+  for (let i = 0; i < 4; i++) {
+    const arm = new THREE.Group();
+    arm.rotation.y = (i / 4) * Math.PI * 2;
+    hull.add(arm);
+    add(finGeometry, amber, 0.43, -1.58, -0.035, arm);
+  }
+
+  const flames = [["#ff7a00", 0.3, 1.5], ["#ffb020", 0.21, 1.1], ["#fff1c2", 0.12, 0.7]].map(([color, r, length], i) => {
+    const geometry = new THREE.ConeGeometry(r, length, 32).rotateX(Math.PI).translate(0, -length / 2, 0);
+    return add(geometry, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.92, toneMapped: false }), 0, -2.55, i * 0.12, rocket);
+  });
+
+  const puffGeometry = new THREE.SphereGeometry(1, 24, 16);
+  const puffs = Array.from({ length: 22 }, (_, i) => {
+    const material = new THREE.MeshStandardMaterial({ color: i % 4 ? "#ffffff" : "#ffd9a0", roughness: 1, transparent: true });
+    return { mesh: add(puffGeometry, material), offset: i / 22, side: Math.sin(i * 7.3), depth: Math.cos(i * 4.1) };
+  });
+
+  const streakGeometry = new THREE.CapsuleGeometry(0.012, 0.7, 4, 8);
+  const streaks = Array.from({ length: 26 }, (_, i) => {
+    const material = new THREE.MeshBasicMaterial({ color: i % 3 ? "#9aa5b8" : "#f0a030", transparent: true, opacity: 0.5, toneMapped: false });
+    return { mesh: add(streakGeometry, material, Math.sin(i * 12.9) * 4.6, 0, -1.5 - (i % 5) * 0.5), offset: (i * 0.618) % 1, speed: 0.3 + (i % 4) * 0.08 };
+  });
+
+  // Each half hangs from its outer end, so rotating the pivot swings the torn end.
+  const tapeGeometry = new THREE.PlaneGeometry(HALF, HALF / 5);
+  const tapes = MILESTONES.map((words) => {
+    const group = new THREE.Group();
+    scene.add(group);
+    const halves = [-1, 1].map((side, i) => {
+      const pivot = new THREE.Group();
+      pivot.position.x = side * HALF;
+      group.add(pivot);
+      const texture = new THREE.CanvasTexture(paintHalf(words[i], side));
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 8;
+      const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, toneMapped: false });
+      add(tapeGeometry, material, (-side * HALF) / 2, 0, 0, pivot);
+      add(new THREE.SphereGeometry(0.09, 24, 16), chrome, 0, 0, 0.02, pivot);
+      return { pivot, material, texture, side, text: words[i] };
+    });
+    return { group, halves };
+  });
+  let gone = false;
+  Promise.all(["600 150px 'Barlow Condensed'"].map((f) => document.fonts.load(f))).then(() => {
+    if (gone) return;
+    for (const { halves } of tapes) {
+      for (const h of halves) {
+        h.texture.image = paintHalf(h.text, h.side);
+        h.texture.needsUpdate = true;
+      }
+    }
+    if (reduced.matches) draw(STILL);
+  });
+
+  const confettiGeometry = new THREE.PlaneGeometry(0.13, 0.08);
+  const confetti = Array.from({ length: 28 }, (_, i) => {
+    const material = new THREE.MeshBasicMaterial({ color: i % 2 ? GREEN : AMBER, side: THREE.DoubleSide, transparent: true, toneMapped: false });
+    const angle = i * 2.399;
+    return { mesh: add(confettiGeometry, material), vx: Math.cos(angle) * (1 + (i % 5) * 0.45), vy: 1 + Math.abs(Math.sin(angle)) * 2.4, vz: Math.sin(i * 5.1) };
+  });
 
   let pointerX = 0;
   let scroll = 0;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function draw(t) {
-    engine.rotation.y = -0.62 + Math.sin(t * 0.4) * 0.16 + pointerX * 0.35 + scroll * 0.9;
-    engine.position.y = Math.sin(t * 0.8) * 0.07;
-    dial.rotation.z = t * 0.25;
-    veil.opacity = 0.09 + Math.sin(t * 2.2) * 0.04;
-    for (const m of flows) m.uniforms.time.value = t;
-    for (const c of cards) {
-      const lap = (c.offset + t * 0.06) % 1;
-      const x = (lap - 0.5) * 7.6;
-      c.card.position.set(x, Math.sin(t * 1.1 + c.offset * 9) * 0.09, 0);
-      // Grow in at the start of the path and shrink away at the end.
-      c.card.scale.setScalar(THREE.MathUtils.smoothstep(Math.min(lap, 1 - lap), 0, 0.15));
-      const color = x < 0 ? AMBER : GREEN;
-      c.status.color.copy(color);
-      c.status.emissive.copy(color).multiplyScalar(0.3);
+    let sinceSnap = Infinity;
+    const nose = NOSE + scroll * 3.2; // scrolling away launches it
+
+    tapes.forEach(({ group, halves }, i) => {
+      const y = 4.6 - ((t * SPEED + i * GAP) % (GAP * MILESTONES.length));
+      const pushed = nose - y;
+      group.position.y = y;
+      group.visible = y > -7;
+      const torn = (pushed - STRETCH) / SPEED;
+      if (torn >= 0) sinceSnap = Math.min(sinceSnap, torn);
+      // Pinned to the nose while it stretches, then a damped swing to hanging.
+      const peak = Math.atan(STRETCH / HALF);
+      const angle = torn < 0 ? Math.atan(Math.max(pushed, 0) / HALF) : -1.25 + (1.25 + peak) * Math.exp(-torn * 2.1) * Math.cos(torn * 5);
+      for (const h of halves) {
+        h.pivot.rotation.z = -h.side * angle;
+        // Meet exactly at the nose as the tape lengthens.
+        h.pivot.scale.x = torn < 0 ? 1 / Math.cos(angle) : 1;
+        h.material.color.copy(torn < 0 ? AMBER : GREEN);
+      }
+    });
+
+    const kick = Number.isFinite(sinceSnap) ? Math.exp(-sinceSnap * 3) * Math.sin(Math.min(sinceSnap * 6, Math.PI)) : 0;
+    const strain = 0.012 * Math.sin(t * 47);
+    rocket.position.set(Math.sin(t * 0.9) * 0.05 + strain, nose + kick * 0.28, 0);
+    rocket.rotation.z = Math.sin(t * 0.9) * 0.035 - pointerX * 0.22;
+    hull.rotation.y = Math.sin(t * 0.5) * 0.7 + pointerX * 0.9;
+    flames.forEach((f, i) => {
+      f.scale.set(1 + 0.08 * Math.sin(t * 31 + i), 1 + 0.16 * Math.sin(t * 23 + i * 2) + kick * 0.7, 1);
+    });
+
+    for (const p of puffs) {
+      const life = (p.offset + t * 0.55) % 1;
+      p.mesh.position.set(p.side * (0.1 + life * 2.4), nose - 3.1 - life * 2, p.depth * 0.5 - 0.5);
+      p.mesh.scale.setScalar(0.08 + life * 0.55);
+      p.mesh.material.opacity = Math.min(life * 6, 1) * (1 - life) * 0.85;
+    }
+    for (const s of streaks) s.mesh.position.y = 5.5 - ((s.offset + t * s.speed) % 1) * 11;
+    for (const c of confetti) {
+      const live = sinceSnap < 1.8;
+      c.mesh.visible = live;
+      if (!live) continue;
+      c.mesh.position.set(c.vx * sinceSnap, nose + c.vy * sinceSnap - 2.6 * sinceSnap ** 2, 0.7 + c.vz * sinceSnap);
+      c.mesh.rotation.set(sinceSnap * 7 * c.vz, sinceSnap * 5, sinceSnap * c.vx * 4);
+      c.mesh.material.opacity = 1 - sinceSnap / 1.8;
     }
     renderer.render(scene, camera);
   }
@@ -114,12 +209,12 @@ export function createScene(host) {
   const clock = new THREE.Timer();
   const loop = () => {
     clock.update();
-    draw(clock.getElapsed() + 2);
+    draw(clock.getElapsed() + 1);
     frame = requestAnimationFrame(loop);
   };
   const sync = () => {
     cancelAnimationFrame(frame);
-    if (reduced.matches) draw(2);
+    if (reduced.matches) draw(STILL);
     else if (visible) loop();
   };
 
@@ -128,10 +223,10 @@ export function createScene(host) {
     if (!w || !h) return;
     renderer.setSize(w, h);
     camera.aspect = w / h;
-    // Keep the full orbit in frame on narrow stages.
-    camera.position.setLength(Math.max(11, 13.2 / camera.aspect));
+    // Keep both ends of the tapes in frame on narrow stages.
+    camera.position.setLength(Math.max(11.5, 11.8 / camera.aspect));
     camera.updateProjectionMatrix();
-    draw(2);
+    draw(STILL);
     sync();
   };
 
@@ -146,13 +241,14 @@ export function createScene(host) {
   seen.observe(host);
 
   return () => {
+    gone = true;
     cancelAnimationFrame(frame);
     sizes.disconnect();
     seen.disconnect();
     reduced.removeEventListener("change", sync);
     window.removeEventListener("pointermove", onPointer);
     window.removeEventListener("scroll", onScroll);
-    scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+    scene.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
     env.dispose();
     pmrem.dispose();
     renderer.dispose();
