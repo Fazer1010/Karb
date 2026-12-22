@@ -15,9 +15,9 @@ const GREEN = new THREE.Color("#4cc27d");
 const HALF = 3.15; // length of half a tape
 const GAP = 4.3; // distance between milestones
 const SPEED = 0.95;
-const NOSE = 0.8; // height of the rocket's tip
+const NOSE = 1.6; // height of the rocket's tip
 const STRETCH = 0.75; // how far a tape is pushed before it snaps
-const STILL = 5.4; // the moment shown when motion is reduced
+const STILL = 6.2; // the moment shown when motion is reduced
 
 function paintHalf(text, side) {
   const canvas = document.createElement("canvas");
@@ -41,6 +41,92 @@ function paintHalf(text, side) {
   return canvas;
 }
 
+/** Hull livery: panel seams, a carbon band, scorching near the engines and the KARB name. */
+function paintHull(height, name) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#f7f8fa";
+  ctx.fillRect(0, 0, 1024, height);
+  ctx.strokeStyle = "rgba(40, 50, 70, 0.45)";
+  ctx.lineWidth = 3;
+  for (let y = 150; y < height; y += 190) {
+    ctx.strokeRect(-4, y, 1032, 190);
+    ctx.fillStyle = "rgba(40, 50, 70, 0.45)";
+    for (let x = 16; x < 1024; x += 32) ctx.fillRect(x, y + 9, 5, 5);
+  }
+  for (let x = 128; x < 1024; x += 256) ctx.strokeRect(x, -4, 0, height + 8);
+  ctx.fillStyle = "#171b24";
+  ctx.fillRect(0, 0, 1024, 110);
+  ctx.fillStyle = "#f08c00";
+  ctx.fillRect(0, 110, 1024, 22);
+  if (name) {
+    ctx.save();
+    ctx.translate(512, height * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = "#f7f8fa";
+    ctx.fillRect(-400, -130, 800, 260);
+    ctx.fillStyle = "#171b24";
+    ctx.font = '700 300px "Barlow Condensed", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("KARB", 0, 14);
+    ctx.restore();
+  }
+  const soot = ctx.createLinearGradient(0, height * 0.8, 0, height);
+  soot.addColorStop(0, "rgba(30, 26, 24, 0)");
+  soot.addColorStop(1, "rgba(30, 26, 24, 0.6)");
+  ctx.fillStyle = soot;
+  ctx.fillRect(0, 0, 1024, height);
+  return canvas;
+}
+
+/** A soft billow, shaded from the lower side so it reads on a light page. */
+function paintSmoke() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.399;
+    const d = Math.sqrt(i / 26) * 74;
+    const x = 128 + Math.cos(a) * d;
+    const y = 128 + Math.sin(a) * d;
+    const shade = Math.round(246 - (y / 256) * 74);
+    const blob = ctx.createRadialGradient(x, y, 0, x, y, 50);
+    blob.addColorStop(0, `rgba(${shade}, ${shade}, ${shade + 6}, 0.5)`);
+    blob.addColorStop(1, `rgba(${shade}, ${shade}, ${shade + 6}, 0)`);
+    ctx.fillStyle = blob;
+    ctx.fillRect(0, 0, 256, 256);
+  }
+  return canvas;
+}
+
+const PLUME_VERTEX = "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
+// Hot core, orange sheath and shock diamonds that shiver as the engine burns.
+const PLUME_FRAGMENT = `
+uniform float time;
+varying vec2 v;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+void main() {
+  float d = 1.0 - v.y;
+  float n = noise(vec2(v.x * 7.0, d * 7.0 + time * 13.0)) * 0.6 + noise(vec2(v.x * 15.0, d * 14.0 + time * 21.0)) * 0.4;
+  float x = abs(v.x - 0.5) * 2.0 + (n - 0.5) * 0.34 * d;
+  float width = mix(0.36, 0.78, pow(d, 0.7)) * (1.0 - 0.45 * d * d);
+  float sheath = 1.0 - smoothstep(width * 0.35, width, x);
+  float core = 1.0 - smoothstep(0.0, width * 0.5, x);
+  float diamonds = pow(0.5 + 0.5 * cos(d * 44.0 - 0.4), 4.0) * exp(-d * 3.2);
+  vec3 color = mix(vec3(0.98, 0.33, 0.03), vec3(1.0, 0.68, 0.16), core);
+  color = mix(color, vec3(1.0, 0.97, 0.86), clamp(core * (1.15 - d * 1.5) + diamonds * core, 0.0, 1.0));
+  float alpha = sheath * (1.0 - smoothstep(0.35 + n * 0.25, 1.0, d));
+  gl_FragColor = vec4(color, alpha);
+}`;
+
 /** KARB's rocket climbs for ever, stretching and snapping a tape at every milestone. */
 export function createScene(host) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -63,48 +149,91 @@ export function createScene(host) {
     return mesh;
   };
   const metal = (color, roughness, metalness = 1) => new THREE.MeshPhysicalMaterial({ color, roughness, metalness, clearcoat: 1 });
-  const porcelain = metal("#ffffff", 0.25, 0.1);
-  const amber = metal("#f08c00", 0.25, 0.35);
+  const white = metal("#f7f8fa", 0.32, 0.05);
+  white.envMapIntensity = 0.62;
+  const amber = metal("#f08c00", 0.3, 0.2);
+  const carbon = metal("#1a1e27", 0.42, 0.3);
   const chrome = metal("#dfe4ee", 0.14);
-  const ink = metal("#1b2130", 0.2, 0.6);
+  const bell = new THREE.MeshPhysicalMaterial({ color: "#6d6660", roughness: 0.32, metalness: 1, side: THREE.DoubleSide });
 
-  // Rocket, built with its tip at y = 0.
+  // A hard key light from the upper right gives the hull its bright edge and dark side.
+  const key = new THREE.DirectionalLight("#fff4e2", 3.2);
+  key.position.set(5, 5, 4);
+  scene.add(key);
+  const repaint = []; // canvases to redraw once the web font has loaded
+  const paint = (draw) => {
+    const texture = new THREE.CanvasTexture(draw());
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+    repaint.push([texture, draw]);
+    return texture;
+  };
+
+  // Rocket, built with its tip at y = 0. Overall about ten times as tall as the core is wide.
   const rocket = new THREE.Group();
   scene.add(rocket);
   const hull = new THREE.Group();
   rocket.add(hull);
-  const lathe = (points) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 64);
-  const ogive = Array.from({ length: 14 }, (_, i) => {
-    const k = i / 13;
-    return [0.5 * Math.sin(((1 - k) * Math.PI) / 2) ** 0.8, -1.05 + k * 1.05];
-  });
-  add(lathe([[0.36, -2.35], [0.46, -2.05], [0.5, -1.7], ...ogive.slice(0, 8)]), porcelain, 0, 0, 0, hull);
-  add(lathe(ogive.slice(7)), amber, 0, 0, 0, hull);
-  add(new THREE.TorusGeometry(0.44, 0.035, 16, 64), chrome, 0, -2.1, 0, hull).rotation.x = Math.PI / 2;
-  add(new THREE.CylinderGeometry(0.24, 0.36, 0.26, 48), ink, 0, -2.46, 0, hull);
-  const porthole = add(new THREE.TorusGeometry(0.2, 0.05, 20, 48), chrome, 0, -1.06, 0.47, hull);
-  add(new THREE.SphereGeometry(0.19, 32, 16), new THREE.MeshStandardMaterial({ color: "#4a78c4", roughness: 0.55 }), 0, 0, 0.02, porthole).scale.z = 0.3;
-  const finShape = new THREE.Shape();
-  finShape.moveTo(0, 0);
-  finShape.bezierCurveTo(0.35, -0.12, 0.55, -0.5, 0.56, -1);
-  finShape.bezierCurveTo(0.36, -0.82, 0.2, -0.76, -0.06, -0.72);
-  const finGeometry = new THREE.ExtrudeGeometry(finShape, { depth: 0.07, bevelSize: 0.025, bevelThickness: 0.025, bevelSegments: 4, curveSegments: 20 });
-  for (let i = 0; i < 4; i++) {
-    const arm = new THREE.Group();
-    arm.rotation.y = (i / 4) * Math.PI * 2;
-    hull.add(arm);
-    add(finGeometry, amber, 0.43, -1.58, -0.035, arm);
+  const nose = (radius, height, material, x, y) => {
+    const profile = Array.from({ length: 28 }, (_, i) => {
+      const k = i / 27;
+      return new THREE.Vector2(Math.max(radius * (1 - k ** 1.9), 0.0001), -height + k * height);
+    });
+    add(new THREE.LatheGeometry(profile, 64), material, x, y, 0, hull);
+  };
+  const tube = (radius, height, name, x, top) => {
+    const map = paint(() => paintHull(Math.round((1024 * height) / (2 * Math.PI * radius)), name));
+    const skin = new THREE.MeshPhysicalMaterial({ map, roughness: 0.34, metalness: 0.05, clearcoat: 1, envMapIntensity: 0.62 });
+    // The seam of a cylinder faces the camera, so turn the painted side to the front.
+    add(new THREE.CylinderGeometry(radius, radius, height, 64, 1, true), skin, x, top - height / 2, 0, hull).rotation.y = Math.PI;
+  };
+  const engine = (scale, x, y, z) => {
+    const profile = [[0.05, 0], [0.045, -0.04], [0.07, -0.1], [0.095, -0.17], [0.108, -0.24]];
+    const mesh = add(new THREE.LatheGeometry(profile.map(([a, b]) => new THREE.Vector2(a, b)), 40), bell, x, y, z, hull);
+    mesh.scale.setScalar(scale);
+  };
+
+  const CORE = 0.25;
+  const BASE = -3.05;
+  nose(CORE, 0.78, white, 0, 0);
+  add(new THREE.TorusGeometry(CORE, 0.012, 12, 64), amber, 0, -0.78, 0, hull).rotation.x = Math.PI / 2;
+  tube(CORE, 2.19, true, 0, -0.78);
+  add(new THREE.CylinderGeometry(CORE, CORE * 0.92, 0.1, 64), carbon, 0, -3.02, 0, hull);
+  engine(1, 0, BASE, 0);
+  for (let i = 0; i < 6; i++) engine(0.72, Math.cos((i * Math.PI) / 3) * 0.155, BASE, Math.sin((i * Math.PI) / 3) * 0.155);
+
+  const BOOSTER_X = 0.43;
+  for (const side of [-1, 1]) {
+    const x = side * BOOSTER_X;
+    nose(0.155, 0.46, carbon, x, -1.32);
+    tube(0.155, 1.24, false, x, -1.78);
+    add(new THREE.CylinderGeometry(0.155, 0.142, 0.08, 48), carbon, x, -3.06, 0, hull);
+    engine(1.15, x, -3.09, 0);
+    for (const y of [-1.92, -2.86]) add(new THREE.BoxGeometry(0.1, 0.045, 0.07), chrome, side * 0.265, y, 0, hull);
   }
 
-  const flames = [["#ff7a00", 0.3, 1.5], ["#ffb020", 0.21, 1.1], ["#fff1c2", 0.12, 0.7]].map(([color, r, length], i) => {
-    const geometry = new THREE.ConeGeometry(r, length, 32).rotateX(Math.PI).translate(0, -length / 2, 0);
-    return add(geometry, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.92, toneMapped: false }), 0, -2.55, i * 0.12, rocket);
+  const finShape = new THREE.Shape([[0, 0], [0.3, -0.42], [0.3, -0.62], [0, -0.56]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const finGeometry = new THREE.ExtrudeGeometry(finShape, { depth: 0.02, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2 });
+  for (let i = 0; i < 4; i++) {
+    const arm = new THREE.Group();
+    // Two fins on the outside of the boosters, two on the core.
+    arm.rotation.y = (i * Math.PI) / 2;
+    hull.add(arm);
+    add(finGeometry, carbon, i % 2 ? CORE - 0.01 : BOOSTER_X + 0.145, -2.5, -0.01, arm);
+  }
+
+  const burn = { value: 0 };
+  const plumes = [[0, 1.05, 2.1], [-1, 0.62, 1.5], [1, 0.62, 1.5]].map(([side, width, length]) => {
+    const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { time: burn }, vertexShader: PLUME_VERTEX, fragmentShader: PLUME_FRAGMENT });
+    return { side, mesh: add(new THREE.PlaneGeometry(width, length).translate(0, -length / 2, 0), material, 0, BASE - 0.2, 0, rocket) };
   });
 
-  const puffGeometry = new THREE.SphereGeometry(1, 24, 16);
-  const puffs = Array.from({ length: 22 }, (_, i) => {
-    const material = new THREE.MeshStandardMaterial({ color: i % 4 ? "#ffffff" : "#ffd9a0", roughness: 1, transparent: true });
-    return { mesh: add(puffGeometry, material), offset: i / 22, side: Math.sin(i * 7.3), depth: Math.cos(i * 4.1) };
+  const smokeMap = new THREE.CanvasTexture(paintSmoke());
+  smokeMap.colorSpace = THREE.SRGBColorSpace;
+  const puffs = Array.from({ length: 34 }, (_, i) => {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeMap, transparent: true, depthWrite: false, toneMapped: false, rotation: i * 1.7 }));
+    scene.add(sprite);
+    return { sprite, offset: i / 34, side: Math.sin(i * 7.3), depth: Math.cos(i * 4.1) };
   });
 
   const streakGeometry = new THREE.CapsuleGeometry(0.012, 0.7, 4, 8);
@@ -122,24 +251,19 @@ export function createScene(host) {
       const pivot = new THREE.Group();
       pivot.position.x = side * HALF;
       group.add(pivot);
-      const texture = new THREE.CanvasTexture(paintHalf(words[i], side));
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = 8;
-      const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, toneMapped: false });
+      const material = new THREE.MeshBasicMaterial({ map: paint(() => paintHalf(words[i], side)), side: THREE.DoubleSide, toneMapped: false });
       add(tapeGeometry, material, (-side * HALF) / 2, 0, 0, pivot);
       add(new THREE.SphereGeometry(0.09, 24, 16), chrome, 0, 0, 0.02, pivot);
-      return { pivot, material, texture, side, text: words[i] };
+      return { pivot, material, side };
     });
     return { group, halves };
   });
   let gone = false;
-  Promise.all(["600 150px 'Barlow Condensed'"].map((f) => document.fonts.load(f))).then(() => {
+  Promise.all(["600 150px 'Barlow Condensed'", "700 300px 'Barlow Condensed'"].map((f) => document.fonts.load(f))).then(() => {
     if (gone) return;
-    for (const { halves } of tapes) {
-      for (const h of halves) {
-        h.texture.image = paintHalf(h.text, h.side);
-        h.texture.needsUpdate = true;
-      }
+    for (const [texture, redraw] of repaint) {
+      texture.image = redraw();
+      texture.needsUpdate = true;
     }
     if (reduced.matches) draw(STILL);
   });
@@ -157,11 +281,11 @@ export function createScene(host) {
 
   function draw(t) {
     let sinceSnap = Infinity;
-    const nose = NOSE + scroll * 3.2; // scrolling away launches it
+    const tip = NOSE + scroll * 3.2; // scrolling away launches it
 
     tapes.forEach(({ group, halves }, i) => {
       const y = 4.6 - ((t * SPEED + i * GAP) % (GAP * MILESTONES.length));
-      const pushed = nose - y;
+      const pushed = tip - y;
       group.position.y = y;
       group.visible = y > -7;
       const torn = (pushed - STRETCH) / SPEED;
@@ -178,26 +302,31 @@ export function createScene(host) {
     });
 
     const kick = Number.isFinite(sinceSnap) ? Math.exp(-sinceSnap * 3) * Math.sin(Math.min(sinceSnap * 6, Math.PI)) : 0;
-    const strain = 0.012 * Math.sin(t * 47);
-    rocket.position.set(Math.sin(t * 0.9) * 0.05 + strain, nose + kick * 0.28, 0);
-    rocket.rotation.z = Math.sin(t * 0.9) * 0.035 - pointerX * 0.22;
-    hull.rotation.y = Math.sin(t * 0.5) * 0.7 + pointerX * 0.9;
-    flames.forEach((f, i) => {
-      f.scale.set(1 + 0.08 * Math.sin(t * 31 + i), 1 + 0.16 * Math.sin(t * 23 + i * 2) + kick * 0.7, 1);
-    });
+    const strain = 0.006 * Math.sin(t * 47);
+    const roll = Math.sin(t * 0.4) * 0.4 + pointerX * 0.6;
+    rocket.position.set(Math.sin(t * 0.9) * 0.03 + strain, tip + kick * 0.2, 0);
+    rocket.rotation.z = Math.sin(t * 0.9) * 0.015 - pointerX * 0.12;
+    hull.rotation.y = roll;
+    burn.value = t;
+    for (const { side, mesh } of plumes) {
+      // Follow the boosters round as the hull rolls.
+      mesh.position.x = side * BOOSTER_X * Math.cos(roll);
+      mesh.position.z = -side * BOOSTER_X * Math.sin(roll);
+      mesh.scale.y = 1 + 0.05 * Math.sin(t * 29 + side) + kick * 0.35;
+    }
 
     for (const p of puffs) {
-      const life = (p.offset + t * 0.55) % 1;
-      p.mesh.position.set(p.side * (0.1 + life * 2.4), nose - 3.1 - life * 2, p.depth * 0.5 - 0.5);
-      p.mesh.scale.setScalar(0.08 + life * 0.55);
-      p.mesh.material.opacity = Math.min(life * 6, 1) * (1 - life) * 0.85;
+      const life = (p.offset + t * 0.42) % 1;
+      p.sprite.position.set(p.side * (0.15 + life * 2.6), tip + BASE - 1.15 - life * 1.5, p.depth * 0.6 - 0.8);
+      p.sprite.scale.setScalar(0.4 + life * 2.1);
+      p.sprite.material.opacity = Math.min(life * 5, 1) * (1 - life) * 0.8;
     }
     for (const s of streaks) s.mesh.position.y = 5.5 - ((s.offset + t * s.speed) % 1) * 11;
     for (const c of confetti) {
       const live = sinceSnap < 1.8;
       c.mesh.visible = live;
       if (!live) continue;
-      c.mesh.position.set(c.vx * sinceSnap, nose + c.vy * sinceSnap - 2.6 * sinceSnap ** 2, 0.7 + c.vz * sinceSnap);
+      c.mesh.position.set(c.vx * sinceSnap, tip + c.vy * sinceSnap - 2.6 * sinceSnap ** 2, 0.7 + c.vz * sinceSnap);
       c.mesh.rotation.set(sinceSnap * 7 * c.vz, sinceSnap * 5, sinceSnap * c.vx * 4);
       c.mesh.material.opacity = 1 - sinceSnap / 1.8;
     }
@@ -249,6 +378,7 @@ export function createScene(host) {
     window.removeEventListener("pointermove", onPointer);
     window.removeEventListener("scroll", onScroll);
     scene.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
+    smokeMap.dispose();
     env.dispose();
     pmrem.dispose();
     renderer.dispose();

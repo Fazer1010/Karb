@@ -81,10 +81,6 @@ export default function HeroAndAccountSignup() {
               <header className="hs-panel__head">Example findings</header>
               <ul className="hs-panel__list">
                 <li>
-                  <span className="hs-panel__name">Destination URL mismatch</span>
-                  <span className="hs-chip hs-chip--flag">Flagged</span>
-                </li>
-                <li>
                   <span className="hs-panel__name">Conflicting discount offers</span>
                   <span className="hs-chip hs-chip--flag">Flagged</span>
                 </li>
