@@ -2,7 +2,7 @@ const STAGES = [
   { title: "Audit", body: "40 checks: tracking, links, setup." },
   { title: "Context", body: "Each client\u2019s targets and rules." },
   { title: "Optimise", body: "The gaps worth acting on, evidenced." },
-  { title: "Execute", body: "Approve changes without leaving KARB." },
+  { title: "Execute", body: "Approve supported changes without leaving KARB." },
   { title: "Track", body: "Before and after, against the client\u2019s target." },
 ];
 

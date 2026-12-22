@@ -7,15 +7,15 @@ export default function FastOnboarding() {
           <ol className="fo-list">
             <li>
               <h3>Connect your account, start free</h3>
-              <p>Link your Meta Ads account and start a 7-day free trial &mdash; no credit card required up front.</p>
+              <p>Link your Meta Ads account and start a 7-day free trial. Cancel before it ends to avoid charges.</p>
             </li>
             <li>
               <h3>Audits start right away</h3>
-              <p>The same ~40 checks run on every connected account, every day, from day one.</p>
+              <p>The same ~40 checks run on every connected account: tracking, links and setup.</p>
             </li>
             <li>
               <h3>Approve without leaving KARB</h3>
-              <p>Every recommended change is reviewed and approved in the same place you saw the finding.</p>
+              <p>Approve supported changes, such as certain pauses and budget adjustments, in KARB. Others are made manually.</p>
             </li>
           </ol>
         </div>

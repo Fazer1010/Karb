@@ -5,7 +5,7 @@ const ITEMS = [
   },
   {
     title: "Every finding evidenced",
-    body: "No vague scores. Every finding points to an actual before-and-after, on a real account, that you can check yourself.",
+    body: "No vague scores. Each finding shows what is wrong, why it matters and what to change.",
   },
   {
     title: "Full audit trail",

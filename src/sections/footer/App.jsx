@@ -23,7 +23,7 @@ export default function Footer() {
                 <li><a href="#vision">Why KARB</a></li>
                 <li><a href="#workflow">Product</a></li>
                 <li><a href="#pricing">Pricing</a></li>
-                <li><a href="#faq">FAQ</a></li>
+                <li><a href="https://karb.ai/faq">FAQ</a></li>
               </ul>
             </div>
             <div>

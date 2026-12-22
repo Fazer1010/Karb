@@ -14,7 +14,7 @@ const FEATURES = [
   {
     key: "approvals",
     title: "Approved changes",
-    body: "KARB recommends; your team decides. Every change is approved inside KARB, one click, before anything goes live.",
+    body: "KARB recommends; your team decides. Supported changes are approved and applied in KARB; others you make manually.",
   },
   {
     key: "tracking",

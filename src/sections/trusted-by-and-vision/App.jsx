@@ -1,12 +1,12 @@
 import founderPhoto from "./assets/karthik-prasad.jpg";
 
-const BADGES = ["Techstars", "Catalyst", "Go Succeed", "Invest Northern Ireland", "Innovate UK", "Queen\u2019s University Belfast"];
+const BADGES = ["Techstars", "Techstart Ventures", "Catalyst", "Go Succeed", "Invest Northern Ireland", "Innovate UK", "Queen\u2019s University Belfast"];
 
 export default function TrustedByAndVision() {
   return (
     <section className="tv-section" id="vision">
       <div className="container">
-        <p className="tv-eyebrow">Backed by real agency work</p>
+        <h2 className="tv-supported">Supported by</h2>
         <div className="tv-badges" aria-label="Accelerators and institutions KARB has worked with">
           {BADGES.map((b) => (
             <span className="tv-badge" key={b}>{b}</span>
@@ -22,9 +22,15 @@ export default function TrustedByAndVision() {
             height={486}
           />
           <blockquote className="tv-quote__body">
+            <h2>I&rsquo;ve been in your position.</h2>
             <p>
-              &ldquo;KARB is built to be the thing that looks at every account, every day, and says exactly
-              what it found &mdash; so the agency decides, every time, before anything changes.&rdquo;
+              I&rsquo;ve spent eight years in performance marketing, managing over 500 ad accounts for more than 120
+              brands and overseeing more than &pound;15 million in ad spend.
+            </p>
+            <p>I knew how to optimise campaigns. The hard part was finding enough time to properly review every account.</p>
+            <p>
+              I built KARB because I wanted something that would tell me where to spend my time each morning, without
+              taking control away from me.
             </p>
             <footer>
               <span className="tv-quote__name">Karthik Prasad</span>
